@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mekong Prayer App</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #24313f;
+        --muted: #64707c;
+        --line: #dfe5e8;
+        --paper: #fffdf8;
+        --white: #ffffff;
+        --river: #146b74;
+        --forest: #3c7d45;
+        --sun: #f5a623;
+        --sun-dark: #d66b1f;
+        --clay: #8f432c;
+        --sky: #e7f3f4;
+        --shadow: 0 18px 40px rgba(31, 48, 58, 0.14);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background:
+          linear-gradient(180deg, rgba(231, 243, 244, 0.8), rgba(255, 253, 248, 0.92) 320px),
+          var(--paper);
+      }
+
+      button,
+      a {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .app {
+        min-height: 100vh;
+      }
+
+      .verse-screen {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background:
+          linear-gradient(90deg, rgba(19, 57, 63, 0.78), rgba(19, 57, 63, 0.26)),
+          url("assets/mekong-hero.png") center / cover;
+      }
+
+      .verse-panel {
+        width: min(760px, 100%);
+        color: #fff;
+      }
+
+      .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 18px;
+        color: #ffe2a5;
+        font-size: 0.86rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .kicker::before {
+        content: "";
+        width: 38px;
+        height: 4px;
+        background: var(--sun);
+      }
+
+      .verse-text {
+        margin: 0;
+        font-size: clamp(2.1rem, 7vw, 5.1rem);
+        line-height: 0.98;
+        font-weight: 850;
+        letter-spacing: 0;
+        max-width: 11ch;
+      }
+
+      .verse-ref {
+        margin: 24px 0 34px;
+        font-size: 1.1rem;
+        color: #f9f1df;
+      }
+
+      .primary,
+      .secondary,
+      .text-btn {
+        border: 0;
+        border-radius: 6px;
+        min-height: 46px;
+        padding: 12px 18px;
+        font-weight: 800;
+      }
+
+      .primary {
+        color: #1f2730;
+        background: var(--sun);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+      }
+
+      .primary:hover {
+        background: #ffc04d;
+      }
+
+      .secondary {
+        color: var(--river);
+        background: var(--sky);
+        border: 1px solid rgba(20, 107, 116, 0.22);
+      }
+
+      .text-btn {
+        color: var(--river);
+        background: transparent;
+        padding-inline: 0;
+      }
+
+      .shell {
+        min-height: 100vh;
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px clamp(16px, 4vw, 48px);
+        background: rgba(255, 253, 248, 0.92);
+        border-bottom: 1px solid rgba(36, 49, 63, 0.1);
+        backdrop-filter: blur(14px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: inherit;
+        text-decoration: none;
+        font-weight: 850;
+      }
+
+      .mark {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        background: linear-gradient(135deg, var(--river), var(--forest));
+        border-radius: 50%;
+        font-size: 1.2rem;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      main {
+        padding-bottom: 56px;
+      }
+
+      .hero {
+        min-height: 430px;
+        display: flex;
+        align-items: flex-end;
+        padding: 88px clamp(16px, 5vw, 64px) 38px;
+        color: #fff;
+        background:
+          linear-gradient(90deg, rgba(21, 53, 58, 0.86), rgba(21, 53, 58, 0.22)),
+          url("assets/mekong-hero.png") center / cover;
+      }
+
+      .hero-copy {
+        max-width: 780px;
+      }
+
+      .hero h1 {
+        margin: 0;
+        max-width: 10ch;
+        font-size: clamp(3rem, 9vw, 6.5rem);
+        line-height: 0.91;
+        letter-spacing: 0;
+      }
+
+      .hero p {
+        max-width: 660px;
+        margin: 22px 0 0;
+        color: #fff5e4;
+        font-size: clamp(1.02rem, 2vw, 1.22rem);
+        line-height: 1.6;
+      }
+
+      .section {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 38px 0 0;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 18px;
+      }
+
+      h2,
+      h3 {
+        letter-spacing: 0;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: clamp(1.75rem, 4vw, 2.65rem);
+      }
+
+      .source-link {
+        color: var(--river);
+        font-weight: 750;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+        white-space: nowrap;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+      }
+
+      .group-card {
+        position: relative;
+        min-height: 182px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 18px;
+        color: inherit;
+        text-align: left;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-top: 5px solid var(--sun);
+        border-radius: 8px;
+        box-shadow: 0 8px 22px rgba(31, 48, 58, 0.06);
+      }
+
+      .group-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+      }
+
+      .group-card h3 {
+        margin: 0 0 8px;
+        font-size: 1.28rem;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 5px 9px;
+        color: #20464b;
+        background: #edf6f6;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 750;
+      }
+
+      .status-line {
+        color: var(--muted);
+        line-height: 1.45;
+        margin: 0;
+      }
+
+      .detail-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.6fr);
+        gap: 28px;
+        align-items: start;
+      }
+
+      .detail-panel,
+      .journey-panel,
+      .complete-panel {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: 0 10px 26px rgba(31, 48, 58, 0.07);
+      }
+
+      .detail-panel {
+        padding: clamp(20px, 4vw, 34px);
+      }
+
+      .detail-panel h1,
+      .journey-panel h1,
+      .complete-panel h1 {
+        margin: 0 0 14px;
+        font-size: clamp(2.3rem, 6vw, 4.6rem);
+        line-height: 0.95;
+        letter-spacing: 0;
+      }
+
+      .lead {
+        color: #43505c;
+        font-size: 1.1rem;
+        line-height: 1.7;
+      }
+
+      .fact-list {
+        display: grid;
+        gap: 14px;
+        margin: 24px 0;
+      }
+
+      .fact {
+        padding-left: 14px;
+        border-left: 4px solid var(--sun);
+      }
+
+      .fact strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .side-box {
+        padding: 20px;
+        background: #f6faf9;
+        border-radius: 8px;
+        border: 1px solid rgba(20, 107, 116, 0.16);
+      }
+
+      .side-box h3 {
+        margin: 0 0 10px;
+      }
+
+      .side-box p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+      }
+
+      .journey-panel,
+      .complete-panel {
+        width: min(900px, calc(100% - 32px));
+        margin: 38px auto 0;
+        overflow: hidden;
+      }
+
+      .journey-top {
+        padding: 28px clamp(20px, 5vw, 42px);
+        color: #fff;
+        background: linear-gradient(135deg, var(--river), #2e6d40);
+      }
+
+      .day-count {
+        margin: 0 0 12px;
+        color: #ffe2a5;
+        font-weight: 850;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+
+      .journey-body {
+        padding: clamp(20px, 5vw, 42px);
+      }
+
+      .story {
+        margin: 0 0 26px;
+        color: #44515e;
+        font-size: 1.08rem;
+        line-height: 1.75;
+      }
+
+      .prayer-list {
+        display: grid;
+        gap: 12px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+
+      .prayer-list li {
+        display: grid;
+        grid-template-columns: 38px 1fr;
+        gap: 12px;
+        align-items: start;
+        padding: 14px;
+        background: #fff8e9;
+        border: 1px solid #f4deb2;
+        border-radius: 8px;
+        line-height: 1.55;
+      }
+
+      .num {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        background: var(--clay);
+        border-radius: 50%;
+        font-weight: 850;
+      }
+
+      .progress {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 8px;
+        margin: 0 0 26px;
+      }
+
+      .dot {
+        height: 9px;
+        border-radius: 999px;
+        background: #d5dedf;
+      }
+
+      .dot.done {
+        background: var(--sun);
+      }
+
+      .complete-panel {
+        padding: clamp(24px, 5vw, 42px);
+      }
+
+      .empty-state {
+        width: min(720px, calc(100% - 32px));
+        margin: 48px auto 0;
+        padding: 28px;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      @media (max-width: 760px) {
+        .site-header {
+          align-items: flex-start;
+        }
+
+        .header-actions {
+          gap: 6px;
+        }
+
+        .header-actions .secondary,
+        .header-actions .text-btn {
+          min-height: 38px;
+          padding: 8px 10px;
+          font-size: 0.9rem;
+        }
+
+        .hero {
+          min-height: 390px;
+          padding-top: 70px;
+        }
+
+        .section-head,
+        .detail-layout {
+          display: block;
+        }
+
+        .source-link {
+          display: inline-block;
+          margin-top: 10px;
+          white-space: normal;
+        }
+
+        .side-box {
+          margin-top: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="app"></div>
+
+    <script>
+      const SOURCE_URL = "https://omf.org/east-asia/mekong-minorities/";
+      const STORAGE_COOKIE = "mekongPrayer";
+
+      const groups = [
+        {
+          id: "bouyei",
+          name: "Bouyei",
+          region: "South China and northern Vietnam",
+          family: "Tai-speaking",
+          focus: "scripture access and patient friendship",
+          summary: "The Bouyei are a Tai-speaking people connected to river valleys and village life in southern China and nearby borders. Many families live with deep respect for ancestors and local tradition, with few opportunities to hear the gospel in a way that feels close to home.",
+          detail: "Pray for Bouyei believers, churches, and workers to communicate the good news with clarity, humility, and local language warmth."
+        },
+        {
+          id: "bulang",
+          name: "Bulang",
+          region: "Yunnan and the upper Mekong",
+          family: "Austroasiatic-speaking",
+          focus: "village witness among tea-growing communities",
+          summary: "Bulang communities are often associated with upland farming and tea-growing areas near the Mekong watershed. Buddhist and traditional practices shape daily rhythms, while Christian witness remains small.",
+          detail: "Pray that the beauty of creation, daily work, and neighborly service would open conversations about Christ among Bulang families."
+        },
+        {
+          id: "dai",
+          name: "Dai",
+          region: "Yunnan, Laos, Myanmar, Thailand",
+          family: "Tai-speaking",
+          focus: "gospel witness in Buddhist communities",
+          summary: "Dai communities are widely known in Xishuangbanna and across Mekong-linked borders. Many share cultural ties with Theravada Buddhist neighbors, and Christian communities are still limited in many places.",
+          detail: "Pray for gracious witness through local believers, Scripture engagement, and families who follow Jesus together."
+        },
+        {
+          id: "dong",
+          name: "Dong",
+          region: "Guizhou, Hunan, Guangxi",
+          family: "Kam-Sui-speaking",
+          focus: "songs, stories, and local-language discipleship",
+          summary: "The Dong are known for strong village identity, music, bridges, and communal life. Many have limited contact with churches that can speak naturally into their cultural world.",
+          detail: "Pray for creative gospel communication through song, story, and trusted relationships."
+        },
+        {
+          id: "dongxiang",
+          name: "Dongxiang",
+          region: "Northwest China with migrant links",
+          family: "Mongolic-speaking",
+          focus: "friendship with Muslim communities",
+          summary: "The Dongxiang are a Muslim minority people with distinct language and identity. Many live far from the Mekong area but are included in OMF's wider minority prayer focus.",
+          detail: "Pray for followers of Jesus to show patient hospitality, integrity, and wise friendship among Dongxiang communities."
+        },
+        {
+          id: "hani",
+          name: "Hani",
+          region: "Yunnan, Laos, Vietnam",
+          family: "Tibeto-Burman-speaking",
+          focus: "mountain communities and family networks",
+          summary: "Hani communities live across mountain areas of southwest China and neighboring countries. Terraced farming, clan relationships, and oral traditions often shape village life.",
+          detail: "Pray that whole households and village networks would encounter Jesus through trusted messengers."
+        },
+        {
+          id: "hui",
+          name: "Hui",
+          region: "China and Mekong-region cities",
+          family: "Chinese-speaking Muslim communities",
+          focus: "urban witness and respectful dialogue",
+          summary: "Hui communities are Muslim and often Chinese-speaking, living in towns and cities as well as rural areas. Christian witness requires patience, trust, and deep respect.",
+          detail: "Pray for honest spiritual conversations, courageous seekers, and believers who love Hui neighbors well."
+        },
+        {
+          id: "khmu",
+          name: "Khmu",
+          region: "Laos, Thailand, Vietnam, China",
+          family: "Austroasiatic-speaking",
+          focus: "discipleship across scattered villages",
+          summary: "Khmu communities are one of the older peoples of the Mekong region and are often found in upland villages. Some have heard the gospel, while many still lack steady local discipleship.",
+          detail: "Pray for mature leaders, Scripture understanding, and resilient churches among Khmu villages."
+        },
+        {
+          id: "lahu",
+          name: "Lahu",
+          region: "China, Myanmar, Thailand, Laos",
+          family: "Tibeto-Burman-speaking",
+          focus: "renewal and outreach through existing believers",
+          summary: "Lahu communities stretch across several borders. There are Christian communities in some areas, but many Lahu villages still need clear teaching and healthy local witness.",
+          detail: "Pray that Lahu believers would be strengthened and become a blessing to neighboring peoples."
+        },
+        {
+          id: "lanten",
+          name: "Lanten",
+          region: "Laos and southern China",
+          family: "Mienic-speaking",
+          focus: "small communities with few gospel resources",
+          summary: "The Lanten are a smaller minority people related to the wider Mien world. Their size and location can make language resources and long-term gospel access difficult.",
+          detail: "Pray that no small community would be overlooked and that God would raise workers with endurance."
+        },
+        {
+          id: "luoluopo",
+          name: "Luoluopo",
+          region: "Yunnan",
+          family: "Yi-related",
+          focus: "Scripture, identity, and local witness",
+          summary: "The Luoluopo are connected to Yi-related peoples in Yunnan. Community identity, language, and inherited religious practices can make outside messages feel distant.",
+          detail: "Pray for culturally close believers who can explain Christ with patience and love."
+        },
+        {
+          id: "maonan",
+          name: "Maonan",
+          region: "Guangxi and Guizhou",
+          family: "Kam-Sui-speaking",
+          focus: "families and local churches",
+          summary: "Maonan communities are concentrated in south China, often living among other minority and Han communities. Gospel access can be thin and relationally complex.",
+          detail: "Pray for local churches to see, serve, and welcome Maonan families."
+        },
+        {
+          id: "miao",
+          name: "Miao",
+          region: "China and Southeast Asia",
+          family: "Hmong-Mien-speaking",
+          focus: "unity, witness, and Bible teaching",
+          summary: "Miao peoples include many subgroups spread across mountain regions. Some communities have strong Christian history, while others remain largely unreached.",
+          detail: "Pray for Bible teaching, unity across subgroups, and witness to villages with little gospel access."
+        },
+        {
+          id: "mulao",
+          name: "Mulao",
+          region: "Guangxi",
+          family: "Kam-Sui-speaking",
+          focus: "hidden communities and language access",
+          summary: "The Mulao are a minority people of Guangxi with close contact to surrounding peoples. Their smaller population and multilingual context can obscure their distinct needs.",
+          detail: "Pray for workers and churches to notice Mulao communities and serve them faithfully."
+        },
+        {
+          id: "nung",
+          name: "Nung",
+          region: "Vietnam, China, Laos",
+          family: "Tai-speaking",
+          focus: "borderland communities",
+          summary: "Nung communities live across border regions and share ties with other Tai peoples. Many families hold inherited spiritual practices and have limited local Christian witness.",
+          detail: "Pray for peace-filled homes, gospel conversations, and Scripture in forms people can understand."
+        },
+        {
+          id: "phu-thai",
+          name: "Phu Thai",
+          region: "Laos, Thailand, Vietnam",
+          family: "Tai-speaking",
+          focus: "household faith and rural witness",
+          summary: "Phu Thai communities live in villages across the central Mekong region. Buddhism, ancestral honor, and local customs often shape decisions about faith.",
+          detail: "Pray for households to encounter Jesus and for believers to grow in courage and gentleness."
+        },
+        {
+          id: "shan",
+          name: "Shan",
+          region: "Myanmar, Thailand, China, Laos",
+          family: "Tai-speaking",
+          focus: "peace, migration, and Buddhist contexts",
+          summary: "Shan communities are spread across a region marked by migration and conflict. Many are Buddhist, and churches often need wisdom to serve mobile families.",
+          detail: "Pray for peace, healing, and gospel hope among Shan people living far from home."
+        },
+        {
+          id: "sui",
+          name: "Sui",
+          region: "Guizhou and Guangxi",
+          family: "Kam-Sui-speaking",
+          focus: "local-language witness",
+          summary: "The Sui are known for a distinct language and cultural traditions. Many live in rural communities where Christian witness is limited and relationships matter deeply.",
+          detail: "Pray that Sui speakers would hear the gospel in language and forms that honor their community."
+        },
+        {
+          id: "tai-dam",
+          name: "Tai Dam",
+          region: "Vietnam, Laos, Thailand",
+          family: "Tai-speaking",
+          focus: "story, family memory, and Scripture",
+          summary: "The Tai Dam, often called Black Tai, have a strong sense of history, family, and cultural identity. Many live across borders shaped by displacement and change.",
+          detail: "Pray for healing of memories, open hearts, and Scripture to take root in families."
+        },
+        {
+          id: "tai-lue",
+          name: "Tai Lue",
+          region: "China, Laos, Thailand, Myanmar",
+          family: "Tai-speaking",
+          focus: "Buddhist communities and cross-border ties",
+          summary: "Tai Lue communities are strongly linked to Mekong-region Buddhism, temple life, and cross-border trade. Churches need patience and cultural fluency.",
+          detail: "Pray for local believers who can witness with humility and for seekers to find Christ."
+        },
+        {
+          id: "tai-nua",
+          name: "Tai Nua",
+          region: "China, Myanmar, Laos",
+          family: "Tai-speaking",
+          focus: "families across borders",
+          summary: "Tai Nua communities live in borderland areas where language, kinship, and migration connect villages across countries. Gospel access is uneven.",
+          detail: "Pray for cross-border Christian friendships and for families to hear good news together."
+        },
+        {
+          id: "thai",
+          name: "Thai",
+          region: "Thailand and Mekong neighbors",
+          family: "Tai-speaking",
+          focus: "majority culture and minority ties",
+          summary: "Thai communities influence the wider Mekong region through language, media, commerce, and religion. Many Thai people remain culturally Buddhist with limited deep gospel engagement.",
+          detail: "Pray for Thai believers to grow as witnesses and servants among neighboring minority peoples."
+        },
+        {
+          id: "tho",
+          name: "Tho",
+          region: "Vietnam",
+          family: "Tai-Vietic context",
+          focus: "small communities in northern Vietnam",
+          summary: "Tho communities are a smaller people group in Vietnam, often living among other ethnic groups. Their spiritual needs can be missed by broader mission strategies.",
+          detail: "Pray for attentive workers, open doors, and local Christian friendships among Tho families."
+        },
+        {
+          id: "wa",
+          name: "Wa",
+          region: "Myanmar, China, Thailand",
+          family: "Austroasiatic-speaking",
+          focus: "church maturity and unreached villages",
+          summary: "Wa communities live in rugged border areas. Some places have Christian history, while others face isolation, instability, and limited discipleship resources.",
+          detail: "Pray for mature leaders, peace, and churches that reach unreached Wa villages."
+        },
+        {
+          id: "yao",
+          name: "Yao",
+          region: "China, Vietnam, Laos, Thailand",
+          family: "Hmong-Mien-speaking",
+          focus: "scattered families and oral witness",
+          summary: "Yao communities are spread widely across mountains and borders, with rich traditions and complex subgroup identities. Many have limited access to Christian teaching.",
+          detail: "Pray for Scripture, story, and song to communicate the gospel clearly among Yao families."
+        },
+        {
+          id: "yi",
+          name: "Yi",
+          region: "Yunnan, Sichuan, Guizhou, Guangxi",
+          family: "Tibeto-Burman-speaking",
+          focus: "many subgroups and uneven gospel access",
+          summary: "The Yi include many related communities with varied languages, locations, and histories. Some have Christian witness nearby, while others remain unreached.",
+          detail: "Pray for local-language discipleship and for churches to cross cultural barriers with love."
+        },
+        {
+          id: "zhuang",
+          name: "Zhuang",
+          region: "Guangxi, Yunnan, Vietnam",
+          family: "Tai-speaking",
+          focus: "large population with many unreached communities",
+          summary: "The Zhuang are one of China's largest minority peoples, with many communities across Guangxi and nearby areas. Their size can hide the fact that many villages still have little Christian witness.",
+          detail: "Pray for widespread gospel access, faithful churches, and workers who understand Zhuang languages and culture."
+        }
+      ];
+
+      const verses = [
+        {
+          text: "The prayer of a righteous person is powerful and effective.",
+          ref: "James 5:16"
+        },
+        {
+          text: "Call to me and I will answer you.",
+          ref: "Jeremiah 33:3"
+        },
+        {
+          text: "Devote yourselves to prayer, being watchful and thankful.",
+          ref: "Colossians 4:2"
+        }
+      ];
+
+      const app = document.querySelector("#app");
+
+      function setCookie(name, value, days = 90) {
+        const expires = new Date(Date.now() + days * 864e5).toUTCString();
+        document.cookie = `${name}=${encodeURIComponent(JSON.stringify(value))}; expires=${expires}; path=/; SameSite=Lax`;
+      }
+
+      function getCookie(name) {
+        return document.cookie
+          .split("; ")
+          .find((row) => row.startsWith(`${name}=`))
+          ?.split("=")[1];
+      }
+
+      function readProgress() {
+        const raw = getCookie(STORAGE_COOKIE);
+        if (!raw) return null;
+        try {
+          return JSON.parse(decodeURIComponent(raw));
+        } catch {
+          return null;
+        }
+      }
+
+      function saveProgress(progress) {
+        setCookie(STORAGE_COOKIE, progress);
+      }
+
+      function resetProgress() {
+        document.cookie = `${STORAGE_COOKIE}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`;
+      }
+
+      function getGroup(id) {
+        return groups.find((group) => group.id === id);
+      }
+
+      function routeTo(hash) {
+        window.location.hash = hash;
+      }
+
+      function escapeHtml(value) {
+        return value.replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        })[char]);
+      }
+
+      function shell(content) {
+        app.innerHTML = `
+          <div class="shell">
+            <header class="site-header">
+              <a class="brand" href="#home" aria-label="Mekong Prayer home">
+                <span class="mark" aria-hidden="true">+</span>
+                <span>Mekong Prayer</span>
+              </a>
+              <div class="header-actions">
+                <button class="secondary" type="button" data-action="continue">Continue</button>
+                <button class="text-btn" type="button" data-action="home">People groups</button>
+              </div>
+            </header>
+            <main>${content}</main>
+          </div>
+        `;
+      }
+
+      function showVerse() {
+        const verse = verses[Math.floor(Math.random() * verses.length)];
+        app.innerHTML = `
+          <section class="verse-screen">
+            <div class="verse-panel">
+              <p class="kicker">Prayer begins here</p>
+              <blockquote class="verse-text">${escapeHtml(verse.text)}</blockquote>
+              <p class="verse-ref">${escapeHtml(verse.ref)}</p>
+              <button class="primary" type="button" data-action="enter">Start praying</button>
+            </div>
+          </section>
+        `;
+      }
+
+      function showHome() {
+        shell(`
+          <section class="hero">
+            <div class="hero-copy">
+              <p class="kicker">Mekong minorities</p>
+              <h1>Pray for the unreached</h1>
+              <p>Choose one people group and begin a simple seven-day rhythm of learning, prayer, and attention. The group list and prayer themes are based on OMF's Mekong Minorities resource.</p>
+            </div>
+          </section>
+          <section class="section">
+            <div class="section-head">
+              <h2>Choose a People Group</h2>
+              <a class="source-link" href="${SOURCE_URL}" target="_blank" rel="noreferrer">Source: OMF Mekong Minorities</a>
+            </div>
+            <div class="grid">
+              ${groups.map((group) => `
+                <button class="group-card" type="button" data-group="${group.id}">
+                  <span>
+                    <h3>${escapeHtml(group.name)}</h3>
+                    <p class="status-line">${escapeHtml(group.summary)}</p>
+                  </span>
+                  <span class="meta">
+                    <span class="pill">${escapeHtml(group.family)}</span>
+                    <span class="pill">${escapeHtml(group.region)}</span>
+                  </span>
+                </button>
+              `).join("")}
+            </div>
+          </section>
+        `);
+      }
+
+      function showDetail(id) {
+        const group = getGroup(id);
+        if (!group) {
+          showNotFound();
+          return;
+        }
+
+        shell(`
+          <section class="section">
+            <button class="text-btn" type="button" data-action="home">Back to people groups</button>
+            <div class="detail-layout">
+              <article class="detail-panel">
+                <p class="kicker" style="color: var(--sun-dark)">People group</p>
+                <h1>${escapeHtml(group.name)}</h1>
+                <p class="lead">${escapeHtml(group.summary)}</p>
+                <div class="fact-list">
+                  <div class="fact">
+                    <strong>Region</strong>
+                    <span>${escapeHtml(group.region)}</span>
+                  </div>
+                  <div class="fact">
+                    <strong>Language family or context</strong>
+                    <span>${escapeHtml(group.family)}</span>
+                  </div>
+                  <div class="fact">
+                    <strong>Prayer focus</strong>
+                    <span>${escapeHtml(group.focus)}</span>
+                  </div>
+                </div>
+                <p class="lead">${escapeHtml(group.detail)}</p>
+                <div class="actions">
+                  <button class="primary" type="button" data-start="${group.id}">Start praying for ${escapeHtml(group.name)}</button>
+                  <button class="secondary" type="button" data-action="home">Choose another group</button>
+                </div>
+              </article>
+              <aside class="side-box">
+                <h3>Seven-day rhythm</h3>
+                <p>Each app open moves your saved journey forward by one day. Your selected group and current day are stored in a browser cookie on this device.</p>
+              </aside>
+            </div>
+          </section>
+        `);
+      }
+
+      function buildJourney(group, day) {
+        const arc = [
+          {
+            title: "See the people",
+            story: `${group.name} families are not a project or statistic. They are neighbors loved by God, with homes, memories, work, and hopes shaped by ${group.region}. Begin by asking God to give you his compassion for them.`,
+            prayers: [
+              `Ask God to help you notice and remember the ${group.name} as people he already loves.`,
+              "Pray for Christians near them to show friendship without hurry or pressure.",
+              "Pray for open doors into homes, markets, schools, and ordinary conversations."
+            ]
+          },
+          {
+            title: "Pray for language",
+            story: `The gospel lands most deeply when it can be heard in words that sound like home. For the ${group.name}, language, story, song, and family memory all matter.`,
+            prayers: [
+              `Pray for Scripture, songs, and teaching that communicate clearly among ${group.name} communities.`,
+              "Ask God to raise translators, storytellers, and patient local teachers.",
+              "Pray against confusion, fear, and misunderstanding when people first hear about Jesus."
+            ]
+          },
+          {
+            title: "Pray for families",
+            story: `Faith decisions can affect a whole household. Among the ${group.name}, family honor, inherited practices, and community belonging may make following Jesus costly.`,
+            prayers: [
+              "Pray for whole families to encounter Christ together.",
+              "Ask God to protect new believers from isolation and unnecessary conflict.",
+              "Pray for parents, grandparents, and young adults to hear the gospel with peace."
+            ]
+          },
+          {
+            title: "Pray for workers",
+            story: `Long-term witness among the ${group.name} requires humility, language learning, endurance, and wise partnership with local churches.`,
+            prayers: [
+              `Ask the Lord to send workers who will love the ${group.name} deeply and learn well.`,
+              "Pray for practical provision, visas, health, and resilient teams.",
+              "Pray that workers would serve local churches instead of drawing attention to themselves."
+            ]
+          },
+          {
+            title: "Pray for seekers",
+            story: `God is already at work before any believer arrives. Some ${group.name} people may be quietly asking questions about forgiveness, fear, suffering, or hope.`,
+            prayers: [
+              "Pray that spiritual seekers would meet trustworthy Christians.",
+              "Ask God to use dreams, Scripture, acts of kindness, and creation to point people to Christ.",
+              "Pray for courage for anyone beginning to count the cost of following Jesus."
+            ]
+          },
+          {
+            title: "Pray for churches",
+            story: `A lasting witness needs healthy local churches, mature leaders, and disciples who can pass on what they receive. This is especially important where ${group.focus} is needed.`,
+            prayers: [
+              `Pray for churches that can disciple ${group.name} believers in locally meaningful ways.`,
+              "Ask God to raise elders, evangelists, and Bible teachers with humble character.",
+              "Pray for unity between believers from different ethnic and language backgrounds."
+            ]
+          },
+          {
+            title: "Pray for multiplication",
+            story: `The goal is not a single moment of concern, but worshiping communities among the ${group.name} who bless their neighbors and carry the good news onward.`,
+            prayers: [
+              `Pray for a multiplying movement of disciples among the ${group.name}.`,
+              "Ask God to make new believers a blessing to nearby unreached peoples.",
+              "Pray for your own willingness to keep praying, giving, learning, or going."
+            ]
+          }
+        ];
+
+        return arc[Math.min(day - 1, 6)];
+      }
+
+      function advanceOnOpen(progress) {
+        if (!progress || progress.completed) return progress;
+        if (sessionStorage.getItem("mekongOpenCounted") === progress.startedAt) return progress;
+
+        const nextDay = Math.min(7, Number(progress.day || 1) + 1);
+        const next = { ...progress, day: nextDay, completed: false };
+        sessionStorage.setItem("mekongOpenCounted", progress.startedAt);
+        saveProgress(next);
+        return next;
+      }
+
+      function showJourney() {
+        let progress = readProgress();
+        if (!progress) {
+          showEmptyJourney();
+          return;
+        }
+
+        progress = advanceOnOpen(progress);
+        const group = getGroup(progress.groupId);
+        if (!group) {
+          resetProgress();
+          showEmptyJourney();
+          return;
+        }
+
+        if (progress.completed) {
+          showComplete(group);
+          return;
+        }
+
+        const day = Number(progress.day || 1);
+        const journey = buildJourney(group, day);
+
+        shell(`
+          <article class="journey-panel">
+            <div class="journey-top">
+              <p class="day-count">Day ${day} of 7</p>
+              <h1>${escapeHtml(journey.title)}</h1>
+              <p>${escapeHtml(group.name)} prayer journey</p>
+            </div>
+            <div class="journey-body">
+              <div class="progress" aria-label="Journey progress">
+                ${Array.from({ length: 7 }, (_, index) => `<span class="dot ${index < day ? "done" : ""}"></span>`).join("")}
+              </div>
+              <p class="story">${escapeHtml(journey.story)}</p>
+              <h2>Pray Today</h2>
+              <ul class="prayer-list">
+                ${journey.prayers.map((prayer, index) => `
+                  <li><span class="num">${index + 1}</span><span>${escapeHtml(prayer)}</span></li>
+                `).join("")}
+              </ul>
+              <div class="actions">
+                ${day >= 7 ? `<button class="primary" type="button" data-action="finish">Finish seven days</button>` : ""}
+                <button class="secondary" type="button" data-action="home">Pick a new group</button>
+                <button class="text-btn" type="button" data-action="reset">Reset this journey</button>
+              </div>
+            </div>
+          </article>
+        `);
+      }
+
+      function showComplete(group) {
+        shell(`
+          <article class="complete-panel">
+            <p class="kicker" style="color: var(--sun-dark)">Seven days complete</p>
+            <h1>Keep praying for ${escapeHtml(group.name)}</h1>
+            <p class="lead">You have completed the seven-day prayer journey. A good next step is to sign up for a longer 30-day commitment for this people group, or return to the list and begin again with another Mekong minority people.</p>
+            <div class="actions">
+              <a class="primary" href="${SOURCE_URL}" target="_blank" rel="noreferrer">Sign up or learn more</a>
+              <button class="secondary" type="button" data-action="new">Choose a new people group</button>
+            </div>
+          </article>
+        `);
+      }
+
+      function showEmptyJourney() {
+        shell(`
+          <section class="empty-state">
+            <h1>No active journey</h1>
+            <p class="lead">Choose a Mekong minority people group to begin a seven-day prayer journey.</p>
+            <button class="primary" type="button" data-action="home">Choose a people group</button>
+          </section>
+        `);
+      }
+
+      function showNotFound() {
+        shell(`
+          <section class="empty-state">
+            <h1>People group not found</h1>
+            <p class="lead">Return to the people group list and choose a prayer journey.</p>
+            <button class="primary" type="button" data-action="home">Back home</button>
+          </section>
+        `);
+      }
+
+      function startJourney(groupId) {
+        const startedAt = String(Date.now());
+        saveProgress({
+          groupId,
+          day: 1,
+          completed: false,
+          startedAt
+        });
+        sessionStorage.setItem("mekongOpenCounted", startedAt);
+        routeTo("journey");
+      }
+
+      function render() {
+        const hash = window.location.hash.replace("#", "");
+        if (!hash) {
+          showVerse();
+          return;
+        }
+
+        if (hash === "home") {
+          showHome();
+          return;
+        }
+
+        if (hash === "journey") {
+          showJourney();
+          return;
+        }
+
+        if (hash.startsWith("group/")) {
+          showDetail(hash.split("/")[1]);
+          return;
+        }
+
+        showHome();
+      }
+
+      app.addEventListener("click", (event) => {
+        const enter = event.target.closest("[data-action='enter']");
+        if (enter) routeTo("home");
+
+        const home = event.target.closest("[data-action='home']");
+        if (home) routeTo("home");
+
+        const groupCard = event.target.closest("[data-group]");
+        if (groupCard) routeTo(`group/${groupCard.dataset.group}`);
+
+        const start = event.target.closest("[data-start]");
+        if (start) startJourney(start.dataset.start);
+
+        const continueJourney = event.target.closest("[data-action='continue']");
+        if (continueJourney) routeTo("journey");
+
+        const reset = event.target.closest("[data-action='reset']");
+        if (reset) {
+          resetProgress();
+          routeTo("home");
+        }
+
+        const finish = event.target.closest("[data-action='finish']");
+        if (finish) {
+          const progress = readProgress();
+          if (progress) saveProgress({ ...progress, completed: true, day: 7 });
+          routeTo("journey");
+        }
+
+        const newJourney = event.target.closest("[data-action='new']");
+        if (newJourney) {
+          resetProgress();
+          routeTo("home");
+        }
+      });
+
+      window.addEventListener("hashchange", render);
+      render();
+    </script>
+  </body>
+</html>
